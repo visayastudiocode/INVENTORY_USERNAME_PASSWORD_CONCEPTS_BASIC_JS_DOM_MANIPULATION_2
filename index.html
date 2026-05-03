@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Inventory System</title>
+
+<style>
+    body {
+        font-family: Arial;
+        background: #f2f2f2;
+    }
+
+    .container {
+        width: 500px;
+        margin: 50px auto;
+    }
+
+    input, button {
+        padding: 10px;
+        font-size: 16px;
+        margin-bottom: 10px;
+        width: 100%;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        display: none;
+        background: white;
+    }
+
+    th, td {
+        border: 1px solid #ccc;
+        padding: 10px;
+        text-align: center;
+    }
+
+    th {
+        background: #ddd;
+    }
+
+    .editInput {
+        width: 60px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Add Item</h2>
+    <input type="text" id="itemName" placeholder="Item Name">
+    <input type="number" id="itemQty" placeholder="Quantity">
+    <button onclick="addItem()">Submit</button>
+
+    <label>
+        <input type="checkbox" id="toggleTable" onchange="toggleTable()"> View Table
+    </label>
+
+    <table id="inventoryTable">
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Quantity (Double-click to edit)</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+
+</div>
+
+<script>
+
+
+let inventory = JSON.parse(localStorage.getItem("inventory")) || [];
+
+
+function displayItems() {
+    const tableBody = document.getElementById("tableBody");
+    tableBody.innerHTML = "";
+
+    inventory.forEach((item, index) => {
+        let row = `<tr>
+            <td>${item.name}</td>
+            <td ondblclick="editQuantity(${index}, this)">
+                ${item.quantity}
+            </td>
+        </tr>`;
+        tableBody.innerHTML += row;
+    });
+}
+
+
+function addItem() {
+    const name = document.getElementById("itemName").value;
+    const qty = document.getElementById("itemQty").value;
+
+    if (name === "" || qty === "") {
+        alert("Please fill all fields");
+        return;
+    }
+
+    inventory.push({ name: name, quantity: parseInt(qty) });
+
+    localStorage.setItem("inventory", JSON.stringify(inventory));
+
+    displayItems();
+
+    document.getElementById("itemName").value = "";
+    document.getElementById("itemQty").value = "";
+}
+
+
+function toggleTable() {
+    const table = document.getElementById("inventoryTable");
+    const checkbox = document.getElementById("toggleTable");
+
+    table.style.display = checkbox.checked ? "table" : "none";
+
+    if (checkbox.checked) {
+        displayItems();
+    }
+}
+
+
+function editQuantity(index, cell) {
+    const currentQty = inventory[index].quantity;
+
+    cell.innerHTML = `<input type="number" class="editInput" value="${currentQty}" 
+        onblur="saveQuantity(${index}, this.value)" autofocus>`;
+}
+
+
+function saveQuantity(index, newQty) {
+    if (newQty === "" || newQty < 0) {
+        alert("Invalid quantity");
+        displayItems();
+        return;
+    }
+
+    inventory[index].quantity = parseInt(newQty);
+
+    localStorage.setItem("inventory", JSON.stringify(inventory));
+
+    displayItems();
+}
+
+
+displayItems();
+
+</script>
+
+</body>
+</html>
